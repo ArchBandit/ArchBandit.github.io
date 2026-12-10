@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DriveBC Random Camera</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  #cam {
+    position: fixed; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: fill;
+    background: #000;
+  }
+  #hud {
+    position: fixed; top: 8px; left: 8px;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+    max-width: calc(100% - 16px);
+    pointer-events: none;
+  }
+  #label {
+    padding: 3px 7px;
+    font: 30px/1.3 system-ui, sans-serif;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.55);
+    border-radius: 3px;
+  }
+
+  #countdown {
+    padding: 3px 7px;
+    font: 12px/1.3 system-ui, sans-serif;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.55);
+    border-radius: 3px;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.85;
+  }
+</style>
+</head>
+<body>
+  <img id="cam" alt="DriveBC highway camera">
+  <div id="hud">
+    <div id="label">Loading…</div>
+    <div id="countdown"></div>
+  </div>
+
+<script>
+  // [camera number, direction, location]
+  const CAMERAS = [
+    [364,  "NE", "Lougheed - Dewdney"],
+    [360,  "W",  "Lougheed - Harris Rd"],
+    [998,  "NW", "Haney Byp - Callaghan Ave"],
+    [983,  "W",  "Barnston Island Ferry"],
+    [292,  "W",  "Hwy 1 @ Port Mann Bridge"],
+    [684,  "E",  "Hwy 1 - Brunette Ave"],
+    [88,   "S",  "Hwy 91A @ Queensborough Bridge"],
+    [791,  "S",  "Hwy 91 @ Alex Fraser Bridge"],
+    [577,  "N",  "Hwy 91 @ Alex Fraser Bridge"],
+    [797,  "S",  "Knight Street Bridge"],
+    [682,  "S",  "Hwy 17 - Hwy 17A @ Deltaport Wy"],
+    [827,  "N",  "Golden Ears Bridge"],
+    [13,   "S",  "Hwy 99 @ Peace Arch Crossing"],
+    [435,  "NE", "Hwy 10 - Fraser Hwy"],
+    [71,   "N",  "Hwy 1 @ Second Narrows Bridge"],
+    [228,  "E",  "Hwy 1 - Hwy 99 @ Horseshoe Bay Dr"],
+    [743,  "N",  "Hwy 1 @ Departure Bay"],
+    [685,  "N",  "Hwy 5 @ Coquihalla Summit"],
+    [970,  "N",  "Hwy 97 @ Buckinghorse River"],
+    [214,  "E",  "Hwy 1 @ Kicking Horse Pass"],
+    [149,  "W",  "Hwy 97 @ WR Benner Bridge"],
+    [1062, "N",  "Hwy 99 - Valley Drive"],
+    [102,  "W",  "Hwy 4 @ Port Alberni Summit"],
+    [265,  "W",  "Hwy 3 @ Midway"],
+    [213,  "NE", "Hwy 3 @ Cranbrook"],
+    [557,  "E",  "Hwy 1 - Hwy 93 @ Bow River Bridge, Castle Mountain, Banff"],
+    [560,  "W",  "Hwy 16 @ Yellowhead Pass"],
+    [353,  "N",  "Hwy 37 @ Yukon Border"],
+    [815,  "N",  "Hwy 16 @ Houston"],
+    [402,  "S",  "Hwy 19 - Hwy 30"]
+  ];
+
+  const IMAGE_URL = (id) => `https://www.drivebc.ca/images/${id}.jpg`;
+  const REFRESH_MS = 60 * 1000;
+  const MAX_RETRIES = 5;   // how many other cameras to try if one fails to load
+
+  const imgEl = document.getElementById("cam");
+  const labelEl = document.getElementById("label");
+  const countdownEl = document.getElementById("countdown");
+  let nextChangeAt = Date.now() + REFRESH_MS;
+  let lastIndex = -1;
+
+  function pickIndex() {
+    if (CAMERAS.length === 1) return 0;
+    let i;
+    do { i = Math.floor(Math.random() * CAMERAS.length); } while (i === lastIndex);
+    return i;
+  }
+
+  function showRandomCamera(attempt = 0) {
+    const i = pickIndex();
+    const [id, dir, name] = CAMERAS[i];
+
+    // Load in the background first so the current image stays up until the new one is ready.
+    const loader = new Image();
+    loader.onload = () => {
+      lastIndex = i;
+      imgEl.src = loader.src;
+      labelEl.textContent = `${dir} ${name}`;
+    };
+    loader.onerror = () => {
+      lastIndex = i;
+      if (attempt < MAX_RETRIES) {
+        showRandomCamera(attempt + 1);
+      } else {
+        labelEl.textContent = "Couldn't load a camera image. Will try again soon.";
+      }
+    };
+    // ?t= avoids the browser showing a cached copy of an older frame.
+    loader.src = `${IMAGE_URL(id)}?t=${Date.now()}`;
+  }
+
+  function tick() {
+    const secs = Math.max(0, Math.ceil((nextChangeAt - Date.now()) / 1000));
+    countdownEl.textContent = `Next image in ${secs}s`;
+  }
+
+  function cycle() {
+    nextChangeAt = Date.now() + REFRESH_MS;
+    showRandomCamera();
+  }
+
+  cycle();
+  setInterval(cycle, REFRESH_MS);
+  setInterval(tick, 250);
+  tick();
+</script>
+</body>
+</html>
