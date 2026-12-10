@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -21,21 +21,39 @@
             overflow: hidden;
         }
 
-        iframe {
+        /* Video cropping area */
+        .video-container {
             width: 100%;
             height: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        iframe {
+            position: absolute;
+
+            width: 100%;
+            height: 100%;
+
             border: none;
+
+            transform: scale(1.20);
+            transform-origin: center center;
         }
     </style>
 </head>
+
 <body>
 
-<iframe
-    src="https://www.youtube.com/embed/aq8s2lIbpCQ?autoplay=1&mute=1&loop=1&playlist=aq8s2lIbpCQ&controls=0"
-    referrerpolicy="strict-origin-when-cross-origin"
-    allow="autoplay; encrypted-media; fullscreen"
-    allowfullscreen>
-</iframe>
+<div class="video-container">
+    <iframe
+        src="https://www.youtube.com/embed/aq8s2lIbpCQ?autoplay=1&mute=1&loop=1&playlist=aq8s2lIbpCQ&controls=0"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allow="autoplay; encrypted-media; fullscreen"
+        allowfullscreen>
+    </iframe>
+</div>
 
 </body>
 </html>
+```
